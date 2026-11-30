@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory Management Software - Demo Preview</title>
+<meta name="description" content="Static preview of the Inventory Management Software dashboard - 10 items, 10 batches, 14 transactions. No server, loads instantly.">
+<script>try{var _t=localStorage.getItem('ims-theme')||'dark';if(_t==='navy')_t='dark';document.documentElement.setAttribute('data-theme',_t);document.documentElement.setAttribute('data-bs-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-bs-theme','dark');}</script>
+<style>
+/* Static preview of the Inventory Management Software dashboard.
+   Pure HTML/CSS/JS - no server, no external files, no CDNs.
+   Same Dark / Light / Warm themes and tokens as the live app
+   (static/style.css), same seeded sample data as the live demo
+   (10 items, 10 batches, 14 transactions, 3 low-stock).
+   Dates are rendered relative to today, exactly like the live demo
+   seeds them (transactions N days ago, warranty/AMC N days ahead). */
+:root,[data-theme="dark"]{
+  --ims-bg:#05070f;--ims-card:rgba(255,255,255,.05);--ims-card-strong:rgba(255,255,255,.08);
+  --ims-ink:#eef2fb;--ims-muted:rgba(238,242,251,.75);--ims-navy:#eef2fb;
+  --ims-line:rgba(255,255,255,.09);--ims-accent:#2f6bff;--ims-btn-primary:#2563eb;
+  --ims-topbar-bg:rgba(10,14,26,.78);--ims-sidebar-bg:rgba(8,11,22,.82);
+  --ims-sidebar-link:rgba(238,242,251,.86);--ims-sidebar-label:rgba(238,242,251,.58);
+  --ims-table-head-bg:#0d1526;--ims-table-head-ink:rgba(238,242,251,.82);
+  --ims-table-row-bg:#0d1526;--ims-table-row-bg-alt:#111a33;--ims-table-row-ink:#eef2fb;
+  --ims-welcome-bg:#0d1526;--ims-radius:14px;
+  --ims-shadow:0 4px 16px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.3);
+  --status-ok:#4ade80;--status-warn:#fbbf24;--status-bad:#f87171;
+  --page-bg:linear-gradient(180deg,#05070f 0%,#0a0e1a 100%);
+  --brand-mark-bg:#2563eb;--switcher-bg:rgba(255,255,255,.06);
+}
+[data-theme="light"]{
+  --ims-bg:#eef1f6;--ims-card:rgba(255,255,255,.72);--ims-card-strong:rgba(255,255,255,.86);
+  --ims-ink:#0f172a;--ims-muted:#57687d;--ims-navy:#0f172a;
+  --ims-line:rgba(15,23,42,.08);--ims-accent:#1d4ed8;--ims-btn-primary:#1d4ed8;
+  --ims-topbar-bg:rgba(255,255,255,.72);--ims-sidebar-bg:rgba(255,255,255,.66);
+  --ims-sidebar-link:#334155;--ims-sidebar-label:#64748b;
+  --ims-table-head-bg:#f1f5f9;--ims-table-head-ink:#475569;
+  --ims-table-row-bg:#ffffff;--ims-table-row-bg-alt:#f8fafc;--ims-table-row-ink:#0f172a;
+  --ims-welcome-bg:rgba(255,255,255,.8);--ims-radius:20px;
+  --ims-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.07),0 24px 48px rgba(16,24,40,.05);
+  --status-ok:#15803d;--status-warn:#b45309;--status-bad:#b91c1c;
+  --page-bg:linear-gradient(180deg,#eef1f6 0%,#e6ebf2 100%);
+  --brand-mark-bg:#1d4ed8;--switcher-bg:rgba(255,255,255,.72);
+}
+[data-theme="warm"]{
+  --ims-bg:#faf6ef;--ims-card:rgba(255,251,235,.78);--ims-card-strong:rgba(255,251,235,.92);
+  --ims-ink:#292524;--ims-muted:#6f6862;--ims-navy:#292524;
+  --ims-line:rgba(41,37,36,.08);--ims-accent:#e85d2a;--ims-btn-primary:#c2410c;
+  --ims-topbar-bg:rgba(255,251,235,.8);--ims-sidebar-bg:rgba(255,251,235,.82);
+  --ims-sidebar-link:#44403c;--ims-sidebar-label:#78716c;
+  --ims-table-head-bg:#f5efe4;--ims-table-head-ink:#57534e;
+  --ims-table-row-bg:#fffdf9;--ims-table-row-bg-alt:#faf3e7;--ims-table-row-ink:#292524;
+  --ims-welcome-bg:rgba(255,251,235,.85);--ims-radius:16px;
+  --ims-shadow:0 4px 16px rgba(124,45,18,.10),0 1px 4px rgba(124,45,18,.06);
+  --status-ok:#15803d;--status-warn:#b45309;--status-bad:#b91c1c;
+  --page-bg:linear-gradient(180deg,#faf6ef 0%,#f6efe2 100%);
+  --brand-mark-bg:#c2410c;--switcher-bg:rgba(255,251,235,.8);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);background-attachment:fixed;color:var(--ims-ink);font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--ims-accent)}
+h1{font-size:32px}h2{font-size:24px}h3{font-size:19px}h4{font-size:16px}
+h1,h2,h3,h4{color:var(--ims-navy);font-weight:700;letter-spacing:-.01em}
+/* Top bar + sidebar (same layout as the live app) */
+.ims-topbar{position:sticky;top:0;z-index:1050;margin-left:248px;width:calc(100% - 248px);height:60px;padding:0 28px;background:var(--ims-topbar-bg);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid var(--ims-line);display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.ims-topbar-brand{font-weight:700;font-size:17px}
+.ims-topbar-user{font-size:13px;font-weight:600;background:var(--ims-card);border:1px solid var(--ims-line);border-radius:999px;padding:6px 14px}
+.sidebar{position:fixed;left:0;top:0;width:248px;height:100%;background:var(--ims-sidebar-bg);backdrop-filter:blur(12px) saturate(1.2);border-right:1px solid var(--ims-line);overflow-y:auto;padding:18px 0 24px;z-index:1000}
+.sidebar-brand{display:block;margin:2px 20px 14px;padding:10px 12px;background:var(--brand-mark-bg);border-radius:10px;color:#fff;font-weight:800;font-size:18px;letter-spacing:2px}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:5px 12px;border-radius:10px;color:var(--ims-sidebar-link);text-decoration:none;font-size:15px;font-weight:500;background:var(--ims-card);border:1px solid var(--ims-line)}
+.sidebar a:hover{border-color:var(--ims-accent)}
+.sidebar a.active{border-color:var(--ims-accent);font-weight:700}
+.sidebar .sidebar-label{display:block;padding:16px 22px 6px;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--ims-sidebar-label)}
+.sidebar hr{border:1px solid var(--ims-line);margin:10px 18px}
+/* Demo banner - exactly one, same wording as the live demo */
+.demo-banner{position:sticky;top:60px;z-index:1040;margin-left:248px;width:calc(100% - 248px);background:#fff3cd;color:#6d4c00;border-bottom:1px solid #e6c87a;padding:10px 28px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+[data-theme="dark"] .demo-banner{background:#423000;color:#fde68a;border-bottom-color:#6b5416}
+[data-theme="dark"] .demo-banner a{color:#fde68a}
+.demo-banner a{color:#6d4c00;font-weight:700}
+/* Static preview notice */
+.static-notice{margin-left:248px;width:calc(100% - 248px);background:var(--ims-card-strong);border-bottom:1px solid var(--ims-line);padding:10px 28px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.static-notice strong{color:var(--ims-navy)}
+.static-notice .live-link{font-weight:700;white-space:nowrap}
+/* Theme switcher */
+.theme-switcher{display:flex;align-items:center;gap:6px;background:var(--switcher-bg);backdrop-filter:blur(12px) saturate(1.2);border:1px solid var(--ims-line);border-radius:999px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+.theme-switcher-label{font-size:12px;font-weight:700;color:var(--ims-muted);padding:0 6px 0 8px;white-space:nowrap}
+.theme-btn{border:1px solid transparent;background:transparent;color:var(--ims-muted);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.theme-btn[aria-pressed="true"]{background:var(--ims-btn-primary);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.ims-topbar .theme-switcher{margin-left:auto;margin-right:14px}
+/* Main content + cards */
+.main-content{margin-left:248px;width:calc(100% - 248px);padding:28px 32px 40px;min-height:100vh}
+.page-header{margin-bottom:22px}
+.page-header h2{margin:0 0 4px;font-size:26px}
+.page-header p{margin:0;color:var(--ims-muted);font-size:14px}
+.card{border:1px solid var(--ims-line);border-radius:var(--ims-radius);box-shadow:var(--ims-shadow);background:var(--ims-card);backdrop-filter:blur(12px) saturate(1.2);margin-bottom:20px}
+.card-body{padding:20px}
+.card-header{background:transparent;border-bottom:1px solid var(--ims-line);font-weight:700;color:var(--ims-navy);padding:14px 20px}
+.welcome-card{background:var(--ims-welcome-bg)}
+.text-muted{color:var(--ims-muted)}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.row .col{flex:1 1 200px;min-width:200px}
+.row .col-half{flex:1 1 420px;min-width:320px}
+.stat-card{border-left:4px solid var(--ims-accent);padding:16px 20px}
+.stat-card.green{border-left-color:var(--status-ok)}
+.stat-card.blue{border-left-color:var(--ims-accent)}
+.stat-card.red{border-left-color:var(--status-bad)}
+.stat-card h5{color:var(--ims-muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin:0}
+.stat-card h2{font-size:32px;font-weight:800;margin:2px 0 0}
+.welcome-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.welcome-row h3{margin:0 0 4px}
+.welcome-row p{margin:0}
+#clock{font-weight:700;color:var(--ims-navy);font-size:19px;margin:0;text-align:right}
+#date{color:var(--ims-muted);margin:0;text-align:right}
+/* Tables */
+table{width:100%;border-collapse:collapse;vertical-align:middle;margin-bottom:0;color:var(--ims-table-row-ink)}
+thead th{background:var(--ims-table-head-bg);color:var(--ims-table-head-ink);font-weight:600;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;border:none;white-space:nowrap;padding:12px;text-align:left}
+tbody td{padding:11px 12px;border-top:1px solid var(--ims-line);background:var(--ims-table-row-bg)}
+tbody tr:nth-child(even) td{background:var(--ims-table-row-bg-alt)}
+.badge{font-size:12.5px;padding:6px 11px;border-radius:999px;font-weight:600;display:inline-block}
+.badge-warning{background:#d97706;color:#1c1917}
+.badge-success{background:#15803d;color:#fff}
+.badge-primary{background:var(--ims-btn-primary);color:#fff}
+.badge-secondary{background:#64748b;color:#fff}
+/* Buttons */
+.btn{display:inline-block;border-radius:10px;font-weight:600;padding:9px 18px;border:1px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.12);text-decoration:none;font-size:15px;margin:0 8px 8px 0}
+.btn-primary{background:var(--ims-btn-primary);border-color:var(--ims-btn-primary);color:#fff}
+.btn-success{background:#15803d;border-color:#15803d;color:#fff}
+.btn-danger{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.btn-info{background:#0369a1;border-color:#0369a1;color:#fff}
+.btn-dark{background:#1f2937;border-color:#1f2937;color:#fff}
+.btn-secondary{background:var(--ims-card-strong);border-color:var(--ims-line);color:var(--ims-ink)}
+.quick-note{font-size:13px;color:var(--ims-muted);margin:4px 0 0}
+/* Status cards + charts */
+.status-card{text-align:center}
+.status-card h6{color:var(--ims-muted);margin:0 0 8px;font-size:14px}
+.chart-wrap{padding:8px 4px 0}
+.chart-legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.chart-legend .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+footer{color:var(--ims-muted);font-size:14px;text-align:center;margin-top:32px}
+footer hr{border:1px solid var(--ims-line);margin-bottom:16px}
+@media (max-width:860px){
+  .sidebar{position:static;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--ims-line)}
+  .ims-topbar,.demo-banner,.static-notice,.main-content{margin-left:0;width:100%}
+  .ims-topbar{padding:0 16px;flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px}
+  .main-content{padding:20px 16px}
+  .theme-switcher-label{display:none}
+}
+</style>
+</head>
+<body>
+<header class="ims-topbar">
+  <span class="ims-topbar-brand">Inventory Management Software</span>
+  <div class="theme-switcher" role="group" aria-label="Choose theme">
+    <span class="theme-switcher-label">Theme</span>
+    <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="true" title="Dark">Dark</button>
+    <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" title="Light">Light</button>
+    <button type="button" class="theme-btn" data-theme-value="warm" aria-pressed="false" title="Warm">Warm</button>
+  </div>
+  <span class="ims-topbar-user">demo</span>
+</header>
+
+<div class="demo-banner">
+  <span><strong>Demo mode - read-only.</strong> You can explore the dashboard, inventory and reports. Changes are disabled.</span>
+  <a href="https://shashi-2006.github.io/">Back to portfolio</a>
+</div>
+
+<div class="static-notice">
+  <span><strong>Static preview:</strong> this page is a read-only snapshot of the demo dashboard - it loads instantly with no server. The numbers below are the same sample data as the live demo.</span>
+  <a class="live-link" href="https://inventory-management-software-74wp.onrender.com/" target="_blank" rel="noopener">Try the live demo &#8599;</a>
+</div>
+
+<nav class="sidebar">
+  <span class="sidebar-brand">IMS</span>
+  <span class="sidebar-label">Inventory</span>
+  <a href="https://inventory-management-software-74wp.onrender.com/dashboard" class="active" title="Opens the live demo">Dashboard</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/itemmaster" title="Opens the live demo">Item Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/inventory_status" title="Opens the live demo">Inventory Status</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/history" title="Opens the live demo">Transaction History</a>
+  <hr>
+  <span class="sidebar-label">Masters</span>
+  <a href="https://inventory-management-software-74wp.onrender.com/employee_master" title="Opens the live demo">Employee Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/supplier_master" title="Opens the live demo">Supplier Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/department_master" title="Opens the live demo">Department Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/category_master" title="Opens the live demo">Category Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/unit_master" title="Opens the live demo">Unit Master</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/location_master" title="Opens the live demo">Location Master</a>
+  <hr>
+  <span class="sidebar-label">System</span>
+  <a href="https://inventory-management-software-74wp.onrender.com/user_manual" title="Opens the live demo">User Manual</a>
+  <a href="https://inventory-management-software-74wp.onrender.com/downloads" title="Opens the live demo">Software Downloads</a>
+  <hr>
+  <a href="https://shashi-2006.github.io/">Back to portfolio</a>
+</nav>
+
+<div class="main-content">
+  <div class="page-header">
+    <h2>Inventory Management Dashboard</h2>
+    <p>Stock levels, batches and transactions at a glance.</p>
+  </div>
+
+  <div class="card welcome-card">
+    <div class="card-body welcome-row">
+      <div>
+        <h3>Welcome, <b>demo</b></h3>
+        <p class="text-muted">Inventory Management Software - Inventory Management System</p>
+      </div>
+      <div>
+        <h4 id="clock"></h4>
+        <h6 id="date"></h6>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col"><div class="card stat-card"><div class="card-body"><h5>Total Items</h5><h2>10</h2></div></div></div>
+    <div class="col"><div class="card stat-card green"><div class="card-body"><h5>Total Batches</h5><h2>10</h2></div></div></div>
+    <div class="col"><div class="card stat-card blue"><div class="card-body"><h5>Transactions</h5><h2>14</h2></div></div></div>
+    <div class="col"><div class="card stat-card red"><div class="card-body"><h5>Low Stock</h5><h2>3</h2></div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h4>Recent Transactions</h4>
+      <table>
+        <thead><tr><th>Batch</th><th>Item</th><th>Action</th><th>Quantity</th><th>Date</th></tr></thead>
+        <tbody id="recent-transactions"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h4>Low Stock Alerts</h4>
+      <table>
+        <thead><tr><th>Batch</th><th>Item</th><th>Available</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>B-2026-005</td><td>Samsung 27 Inch Monitor</td><td>6</td><td><span class="badge badge-warning">Low Stock</span></td></tr>
+          <tr><td>B-2026-006</td><td>Logitech Wireless Keyboard</td><td>4</td><td><span class="badge badge-warning">Low Stock</span></td></tr>
+          <tr><td>B-2026-008</td><td>HP LaserJet Pro Printer</td><td>8</td><td><span class="badge badge-warning">Low Stock</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h4>Quick Actions</h4>
+      <div style="margin-top:12px">
+        <a class="btn btn-primary" href="https://inventory-management-software-74wp.onrender.com/itemmaster" title="Opens the live demo">+ Add Item</a>
+        <a class="btn btn-success" href="https://inventory-management-software-74wp.onrender.com/batch_entry" title="Opens the live demo">+ Create Batch</a>
+        <a class="btn btn-danger" href="https://inventory-management-software-74wp.onrender.com/stock_exit_v2" title="Opens the live demo">+ Issue Stock</a>
+        <a class="btn btn-info" href="https://inventory-management-software-74wp.onrender.com/inventory_status" title="Opens the live demo">View Inventory</a>
+        <a class="btn btn-dark" href="https://inventory-management-software-74wp.onrender.com/export_inventory_pdf" title="Opens the live demo">Export PDF</a>
+        <a class="btn btn-secondary" href="https://inventory-management-software-74wp.onrender.com/import_inventory" title="Opens the live demo">Import Excel</a>
+      </div>
+      <p class="quick-note">These actions run in the live demo - this preview is read-only.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col"><div class="card status-card"><div class="card-body"><h6>System Status</h6><span class="badge badge-success">ONLINE</span></div></div></div>
+    <div class="col"><div class="card status-card"><div class="card-body"><h6>Database</h6><span class="badge badge-secondary">STATIC PREVIEW</span></div></div></div>
+  </div>
+
+  <div class="row">
+    <div class="col-half">
+      <div class="card">
+        <div class="card-header">Category Distribution</div>
+        <div class="card-body"><div class="chart-wrap" id="category-chart"></div></div>
+      </div>
+    </div>
+    <div class="col-half">
+      <div class="card">
+        <div class="card-header">Low Stock Status</div>
+        <div class="card-body"><div class="chart-wrap" id="stock-chart"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Current Inventory Summary</div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Batch</th><th>Item</th><th>Available</th><th>Unit</th></tr></thead>
+        <tbody id="inventory-summary"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-half">
+      <div class="card">
+        <div class="card-header">Warranty Expiring Within 30 Days</div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Item</th><th>Expiry</th></tr></thead>
+            <tbody id="warranty-alerts"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-half">
+      <div class="card">
+        <div class="card-header">AMC Expiring Within 30 Days</div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Item</th><th>Expiry</th></tr></thead>
+            <tbody id="amc-alerts"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <hr>
+    Inventory Management Software - Version 1.0 | Developed by Shashwat Sharma<br>
+    <a href="https://shashi-2006.github.io/">shashi-2006.github.io</a> - <a href="https://inventory-management-software-74wp.onrender.com/" target="_blank" rel="noopener">Live demo</a>
+  </footer>
+</div>
+
+<script>
+/* Seeded sample data - exactly what the live demo seeds (app.py
+   seed_sample_data): 10 items, 10 batches B-2026-001 to 010,
+   14 transactions. Dates are relative to today, as in the live app. */
+var ITEMS = [
+  {batch:"B-2026-001", name:"Dell Latitude 5440 Laptop", category:"Laptops", qty:18},
+  {batch:"B-2026-002", name:"Lenovo ThinkPad T14 Laptop", category:"Laptops", qty:12},
+  {batch:"B-2026-003", name:"HP EliteBook 840 Laptop", category:"Laptops", qty:15},
+  {batch:"B-2026-004", name:"Dell UltraSharp 24 Monitor", category:"Monitors", qty:22},
+  {batch:"B-2026-005", name:"Samsung 27 Inch Monitor", category:"Monitors", qty:6},
+  {batch:"B-2026-006", name:"Logitech Wireless Keyboard", category:"Peripherals", qty:4},
+  {batch:"B-2026-007", name:"Logitech MX Master Mouse", category:"Peripherals", qty:25},
+  {batch:"B-2026-008", name:"HP LaserJet Pro Printer", category:"Printers", qty:8},
+  {batch:"B-2026-009", name:"24-Port Network Switch", category:"Networking", qty:14},
+  {batch:"B-2026-010", name:"Ergonomic Office Chair", category:"Furniture", qty:20}
+];
+/* Latest 5 transactions, newest first (same order as the live dashboard):
+   [batch, item, action, qty, days ago] */
+var RECENT_TX = [
+  ["B-2026-003", "HP EliteBook 840 Laptop", "Exit", 3, 1],
+  ["B-2026-009", "24-Port Network Switch", "Entry", 17, 1],
+  ["B-2026-006", "Logitech Wireless Keyboard", "Exit", 6, 2],
+  ["B-2026-010", "Ergonomic Office Chair", "Entry", 23, 3],
+  ["B-2026-004", "Dell UltraSharp 24 Monitor", "Exit", 3, 4]
+];
+/* [item, days until expiry] - same as the live warranty/AMC alerts. */
+var WARRANTY_ALERTS = [["Dell Latitude 5440 Laptop", 20], ["HP LaserJet Pro Printer", 12]];
+var AMC_ALERTS = [["Samsung 27 Inch Monitor", 18], ["Ergonomic Office Chair", 25]];
+var CATEGORY_DATA = [["Laptops", 3], ["Monitors", 2], ["Peripherals", 2], ["Printers", 1], ["Networking", 1], ["Furniture", 1]];
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function fmtDateTime(daysAgo) {
+  var d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  d.setHours(10, 30, 0, 0);
+  return pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + d.getFullYear() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+function fmtDate(daysAhead) {
+  var d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+/* Render tables from the seeded data. */
+(function renderTables() {
+  var html = "";
+  RECENT_TX.forEach(function (t) {
+    html += "<tr><td>" + t[0] + "</td><td>" + esc(t[1]) + "</td><td>" + t[2] + "</td><td>" + t[3] + "</td><td>" + fmtDateTime(t[4]) + "</td></tr>";
+  });
+  document.getElementById("recent-transactions").innerHTML = html;
+  html = "";
+  ITEMS.forEach(function (it) {
+    html += "<tr><td>" + it.batch + "</td><td>" + esc(it.name) + "</td><td>" + it.qty + "</td><td>Nos</td></tr>";
+  });
+  document.getElementById("inventory-summary").innerHTML = html;
+  html = "";
+  WARRANTY_ALERTS.forEach(function (w) {
+    html += "<tr><td>" + esc(w[0]) + "</td><td>" + fmtDate(w[1]) + "</td></tr>";
+  });
+  document.getElementById("warranty-alerts").innerHTML = html;
+  html = "";
+  AMC_ALERTS.forEach(function (a) {
+    html += "<tr><td>" + esc(a[0]) + "</td><td>" + fmtDate(a[1]) + "</td></tr>";
+  });
+  document.getElementById("amc-alerts").innerHTML = html;
+})();
+
+/* Theme switcher - same key and themes as the live app (static/theme.js). */
+(function themeSwitcher() {
+  var KEY = "ims-theme";
+  var THEMES = ["dark", "light", "warm"];
+  function normalise(theme) {
+    if (theme === "navy") { theme = "dark"; }
+    if (THEMES.indexOf(theme) === -1) { theme = "dark"; }
+    return theme;
+  }
+  function applyTheme(theme) {
+    theme = normalise(theme);
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute("data-bs-theme", theme === "dark" ? "dark" : "light");
+    try { localStorage.setItem(KEY, theme); } catch (e) {}
+    document.querySelectorAll(".theme-btn").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-value") === theme ? "true" : "false");
+    });
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  applyTheme(saved || "dark");
+  document.querySelectorAll(".theme-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { applyTheme(btn.getAttribute("data-theme-value")); });
+  });
+  window.imsSetTheme = applyTheme;
+})();
+
+/* Charts - plain inline SVG, no CDN. Colours follow the active theme,
+   and the charts are rebuilt whenever the theme changes. */
+function chartColors() {
+  var theme = document.documentElement.getAttribute("data-theme") || "dark";
+  return {
+    ink: theme === "dark" ? "#eef2fb" : (theme === "warm" ? "#292524" : "#0f172a"),
+    grid: theme === "dark" ? "rgba(255,255,255,.14)" : "rgba(15,23,42,.14)",
+    accent: theme === "dark" ? "#2f6bff" : (theme === "warm" ? "#e85d2a" : "#1d4ed8"),
+    ok: theme === "dark" ? "#4ade80" : "#15803d",
+    bad: theme === "dark" ? "#f87171" : "#b91c1c"
+  };
+}
+function buildCharts() {
+  var c = chartColors();
+  /* Category bar chart (horizontal bars). */
+  var max = 3, rowH = 34, labelW = 110, barMaxW = 300, svgW = labelW + barMaxW + 40, svgH = CATEGORY_DATA.length * rowH + 10;
+  var svg = '<svg width="100%" viewBox="0 0 ' + svgW + ' ' + svgH + '" role="img" aria-label="Category distribution bar chart">';
+  CATEGORY_DATA.forEach(function (row, i) {
+    var y = 10 + i * rowH;
+    var w = Math.round(barMaxW * row[1] / max);
+    svg += '<text x="0" y="' + (y + 15) + '" fill="' + c.ink + '" font-size="13">' + esc(row[0]) + '</text>';
+    svg += '<rect x="' + labelW + '" y="' + y + '" width="' + w + '" height="20" rx="4" fill="' + c.accent + '"/>';
+    svg += '<text x="' + (labelW + w + 8) + '" y="' + (y + 15) + '" fill="' + c.ink + '" font-size="13" font-weight="700">' + row[1] + '</text>';
+  });
+  svg += '</svg>';
+  document.getElementById("category-chart").innerHTML = svg;
+  /* Low stock donut: 3 low of 10 batches, 7 normal. */
+  var total = 10, low = 3, r = 70, circ = 2 * Math.PI * r;
+  var lowLen = circ * low / total;
+  svg = '<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Low stock pie chart: 3 low, 7 normal" style="display:block;margin:0 auto">';
+  svg += '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + c.ok + '" stroke-width="26"/>';
+  svg += '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="' + c.bad + '" stroke-width="26" stroke-dasharray="' + lowLen + ' ' + (circ - lowLen) + '" transform="rotate(-90 90 90)"/>';
+  svg += '<text x="90" y="86" text-anchor="middle" fill="' + c.ink + '" font-size="26" font-weight="800">3</text>';
+  svg += '<text x="90" y="108" text-anchor="middle" fill="' + c.ink + '" font-size="12">of 10 low</text>';
+  svg += '</svg>';
+  svg += '<div class="chart-legend"><span><span class="swatch" style="background:' + c.bad + '"></span>Low Stock (3)</span><span><span class="swatch" style="background:' + c.ok + '"></span>Normal (7)</span></div>';
+  document.getElementById("stock-chart").innerHTML = svg;
+}
+buildCharts();
+if (window.MutationObserver) {
+  new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      if (mutations[i].attributeName === "data-theme") { buildCharts(); break; }
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
+/* Clock, same as the live dashboard. */
+function updateClock() {
+  var now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString();
+  document.getElementById("date").textContent = now.toDateString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+</body>
+</html>
